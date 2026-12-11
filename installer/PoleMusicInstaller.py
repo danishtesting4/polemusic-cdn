@@ -277,12 +277,18 @@ def _safe_extract_zip(zip_path: Path, dest_dir: Path) -> Path:
 
 def _copy_tree_contents(src: Path, dst: Path) -> None:
     dst.mkdir(parents=True, exist_ok=True)
-    for item in src.iterdir():
-        target = dst / item.name
-        if item.is_dir():
-            shutil.copytree(item, target, dirs_exist_ok=True)
-        else:
-            shutil.copy2(item, target)
+    try:
+        for item in src.iterdir():
+            target = dst / item.name
+            if item.is_dir():
+                shutil.copytree(item, target, dirs_exist_ok=True)
+            else:
+                shutil.copy2(item, target)
+    except (PermissionError, OSError) as e:
+        msg = str(e)
+        if "WinError 32" in msg or "being used by another process" in msg.lower() or isinstance(e, PermissionError):
+            raise RuntimeError("PoleMusic seems to be running. Close PoleMusic and try again.") from e
+        raise
 
 
 def _clear_install_dir_for_reinstall(install_dir: Path) -> None:
