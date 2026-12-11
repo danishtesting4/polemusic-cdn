@@ -501,6 +501,13 @@ details.logs summary:hover { color: var(--text); }
               <span class="choice-desc">Install PoleMusic for this user and create shortcuts.</span>
             </span>
           </button>
+          <button type="button" class="choice" role="radio" aria-checked="false" data-mode="update">
+            <span class="choice-radio" aria-hidden="true"></span>
+            <span class="choice-body">
+              <span class="choice-title">Update</span>
+              <span class="choice-desc">Update an existing PoleMusic install to the latest version.</span>
+            </span>
+          </button>
           <button type="button" class="choice" role="radio" aria-checked="false" data-mode="trial">
             <span class="choice-radio" aria-hidden="true"></span>
             <span class="choice-body">
@@ -680,8 +687,8 @@ details.logs summary:hover { color: var(--text); }
       c.classList.toggle('sel', on);
       c.setAttribute('aria-checked', on ? 'true' : 'false');
     });
-    $('#installOptions').classList.toggle('open', mode === 'install');
-    $('#goLabel').textContent = mode === 'install' ? 'Install' : 'Try it';
+    $('#installOptions').classList.toggle('open', mode === 'install' || mode === 'update');
+    $('#goLabel').textContent = mode === 'install' ? 'Install' : (mode === 'update' ? 'Update' : 'Try it');
     $('#trustText').textContent = mode === 'install'
       ? 'Downloads from polemusic.cc.cd'
       : 'Portable trial. No files are installed system-wide.';
@@ -717,8 +724,8 @@ details.logs summary:hover { color: var(--text); }
     $('#metaSub').textContent = 'polemusic.cc.cd';
     $('#logBody').innerHTML = '';
     $('#logs').open = false;
-    $('#stage3Name').textContent = State.mode === 'install' ? 'Create shortcuts' : 'Prepare trial';
-    $('#stage4Name').textContent = State.mode === 'install' ? 'Finish' : 'Launch app';
+    $('#stage3Name').textContent = (State.mode === 'install' || State.mode === 'update') ? 'Create shortcuts' : 'Prepare trial';
+    $('#stage4Name').textContent = (State.mode === 'install' || State.mode === 'update') ? 'Finish' : 'Launch app';
     $$('.stage').forEach(li => {
       li.classList.remove('active', 'done');
       const d = li.querySelector('[data-detail]');
@@ -767,6 +774,7 @@ details.logs summary:hover { color: var(--text); }
   function onDone(ev) {
     State.donePath = ev.path || '';
     const trial = ev.mode === 'trial';
+    const update = ev.mode === 'update';
     $('#doneTitle').textContent = trial ? 'PoleMusic is ready' : 'PoleMusic is installed';
     $('#doneSub').textContent = trial
       ? 'The portable trial is running. You can open the folder or close this window.'
